@@ -134,12 +134,12 @@ public class AddWaypointOverlay extends EditStringConfigOverlay<String> {
             return;
         }
         playClickSound();
-        onAccepted(buttonAccept, mouseButton);
+        onAccepted();
     }
 
     private void handleCancelled(MouseButton mouseButton) {
         playClickSound();
-        onCancelled(buttonCancel, mouseButton);
+        onCancelled();
     }
 
     private void updatePos() {

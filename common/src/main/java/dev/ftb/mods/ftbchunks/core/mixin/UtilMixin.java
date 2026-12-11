@@ -13,18 +13,18 @@ import java.util.concurrent.TimeUnit;
 @Mixin(Util.class)
 public abstract class UtilMixin {
 	@Inject(method = "shutdownExecutors", at = @At("RETURN"))
-	private static void shutdownExecutorsFTBC(CallbackInfo ci) {
+	private static void ftbchunks$shutdownExecutors(CallbackInfo ci) {
 		FTBChunks.LOGGER.info("Shutting down map thread");
 		FTBChunksClient.MAP_EXECUTOR.shutdown();
 
-		boolean b;
+		boolean shutdownOK;
 		try {
-			b = FTBChunksClient.MAP_EXECUTOR.awaitTermination(3L, TimeUnit.SECONDS);
-		} catch (InterruptedException var3) {
-			b = false;
+			shutdownOK = FTBChunksClient.MAP_EXECUTOR.awaitTermination(3L, TimeUnit.SECONDS);
+		} catch (InterruptedException ex) {
+			shutdownOK = false;
 		}
 
-		if (!b) {
+		if (!shutdownOK) {
 			FTBChunksClient.MAP_EXECUTOR.shutdownNow();
 		}
 	}

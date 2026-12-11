@@ -19,7 +19,7 @@ import java.util.Optional;
 @Mixin(NetherPortalBlock.class)
 public abstract class NetherPortalBlockMixin {
     @WrapOperation(method = "getExitPortal", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/portal/PortalForcer;createPortal(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction$Axis;)Ljava/util/Optional;"))
-    private Optional<BlockUtil.FoundRectangle> ftbc$createPortal(PortalForcer instance, BlockPos blockPos, Direction.Axis axis, Operation<Optional<BlockUtil.FoundRectangle>> original, ServerLevel serverLevel, Entity entity, BlockPos blockPos1, BlockPos blockPos2, boolean bl, WorldBorder worldBorder) {
+    private Optional<BlockUtil.FoundRectangle> ftbchunks$createPortal(PortalForcer instance, BlockPos blockPos, Direction.Axis axis, Operation<Optional<BlockUtil.FoundRectangle>> original, ServerLevel serverLevel, Entity entity, BlockPos blockPos1, BlockPos blockPos2, boolean bl, WorldBorder worldBorder) {
         var result = ClaimRespectingNetherPortals.tryCreatePortal(entity, ((PortalForcerAccessor) instance).getLevel(), blockPos2);
         return switch (result.type()) {
             case NO_PORTAL -> result.rectangle();

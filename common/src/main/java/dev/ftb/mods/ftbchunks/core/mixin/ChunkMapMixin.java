@@ -17,7 +17,7 @@ public abstract class ChunkMapMixin {
 	ServerLevel level;
 
 	@ModifyReturnValue(method = "anyPlayerCloseEnoughForSpawning", at = @At("RETURN"))
-	private boolean ftbc$anyPlayerCloseEnoughForSpawning(boolean original, ChunkPos chunkPos) {
+	private boolean ftbchunks$anyPlayerCloseEnoughForSpawning(boolean original, ChunkPos chunkPos) {
         if (original) {
             return true;
         }

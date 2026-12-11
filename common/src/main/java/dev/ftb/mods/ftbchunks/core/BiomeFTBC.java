@@ -1,7 +1,7 @@
 package dev.ftb.mods.ftbchunks.core;
 
 public interface BiomeFTBC {
-	void setFTBCBiomeColorIndex(int c);
+	void ftbchunks$setBiomeColorIndex(int c);
 
-	int getFTBCBiomeColorIndex();
+	int ftbchunks$getBiomeColorIndex();
 }

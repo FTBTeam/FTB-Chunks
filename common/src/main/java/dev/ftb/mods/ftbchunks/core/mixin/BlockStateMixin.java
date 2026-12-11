@@ -4,17 +4,19 @@ import dev.ftb.mods.ftbchunks.core.BlockStateFTBC;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(BlockState.class)
 public abstract class BlockStateMixin implements BlockStateFTBC {
-	private Boolean cachedFTBCIsWater;
+	@Unique
+    private Boolean fTBChunks121$cachedFTBCIsWater;
 
 	@Override
-	public boolean getFTBCIsWater() {
-		if (cachedFTBCIsWater == null) {
-			cachedFTBCIsWater = ((BlockState) (Object) this).getFluidState().getType().isSame(Fluids.WATER);
+	public boolean ftbchunks$isWater() {
+		if (fTBChunks121$cachedFTBCIsWater == null) {
+			fTBChunks121$cachedFTBCIsWater = ((BlockState) (Object) this).getFluidState().getType().isSame(Fluids.WATER);
 		}
 
-		return cachedFTBCIsWater;
+		return fTBChunks121$cachedFTBCIsWater;
 	}
 }

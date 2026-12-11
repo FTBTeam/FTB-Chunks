@@ -209,7 +209,7 @@ public class MapManager implements MapTask {
 		}
 
 		for (BiomeFTBC b : biomesToRelease) {
-			b.setFTBCBiomeColorIndex(-1);
+			b.ftbchunks$setBiomeColorIndex(-1);
 		}
 
 		biomesToRelease.clear();
@@ -286,20 +286,20 @@ public class MapManager implements MapTask {
 			return 0;
 		}
 
-		int i = b.getFTBCBiomeColorIndex();
+		int i = b.ftbchunks$getBiomeColorIndex();
 
 		if (i == -1) {
 			ResourceKey<Biome> key = biomes.getResourceKey(biome).orElse(null);
 
 			if (key == null) {
-				b.setFTBCBiomeColorIndex(0);
+				b.ftbchunks$setBiomeColorIndex(0);
 				return 0;
 			}
 
 			for (Int2ObjectOpenHashMap.Entry<ResourceKey<Biome>> entry : biomeColorIndexMap.int2ObjectEntrySet()) {
 				if (entry.getValue() == key) {
 					i = entry.getIntKey();
-					b.setFTBCBiomeColorIndex(i);
+					b.ftbchunks$setBiomeColorIndex(i);
 					return i;
 				}
 			}
@@ -312,7 +312,7 @@ public class MapManager implements MapTask {
 			}
 
 			biomeColorIndexMap.put(i, key);
-			b.setFTBCBiomeColorIndex(i);
+			b.ftbchunks$setBiomeColorIndex(i);
 			needsSave = true;
 			biomesToRelease.add(b);
 		}

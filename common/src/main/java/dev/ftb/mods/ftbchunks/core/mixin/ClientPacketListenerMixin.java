@@ -13,17 +13,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ClientPacketListener.class)
 public abstract class ClientPacketListenerMixin {
 	@Inject(method = "handleChunkBlocksUpdate", at = @At("RETURN"))
-	public void handleChunkBlocksUpdateFTBC(ClientboundSectionBlocksUpdatePacket packet, CallbackInfo ci) {
+	public void ftbchunks$handleChunkBlocksUpdate(ClientboundSectionBlocksUpdatePacket packet, CallbackInfo ci) {
 		FTBChunksClient.INSTANCE.handlePacket(packet);
 	}
 
 	@Inject(method = "handleLevelChunkWithLight", at = @At("RETURN"))
-	public void handleLevelChunkFTBC(ClientboundLevelChunkWithLightPacket packet, CallbackInfo ci) {
+	public void ftbchunks$handleLevelChunk(ClientboundLevelChunkWithLightPacket packet, CallbackInfo ci) {
 		FTBChunksClient.INSTANCE.handlePacket(packet);
 	}
 
 	@Inject(method = "handleBlockUpdate", at = @At("RETURN"))
-	public void handleBlockUpdateFTBC(ClientboundBlockUpdatePacket packet, CallbackInfo ci) {
+	public void ftbchunks$handleBlockUpdate(ClientboundBlockUpdatePacket packet, CallbackInfo ci) {
 		FTBChunksClient.INSTANCE.handlePacket(packet);
 	}
 }

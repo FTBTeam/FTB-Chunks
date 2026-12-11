@@ -338,7 +338,8 @@ public enum FTBChunksClient {
                 try {
                     Thread.sleep(50L);
                 } catch (InterruptedException e) {
-                    e.printStackTrace();
+                    Thread.currentThread().interrupt();
+                    return;
                 }
 
                 mc.submit(() -> {

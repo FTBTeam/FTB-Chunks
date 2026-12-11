@@ -10,10 +10,12 @@ import java.awt.image.BufferedImage;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -75,12 +77,31 @@ public class MapRegionData {
 		water[index] = (water[index] & 0xFFFFFF) | ((block & 0xFF) << 24);
 	}
 
+	private Path getRegionFile() {
+		return region.dimension.directory.resolve(region.pos.toRegionString() + ".zip");
+	}
+
+	/**
+	 * Move the on-disk file for this region out of the way (to {@code <name>.zip.corrupt}) so that it is preserved for
+	 * manual recovery, rather than being silently overwritten by the next save. Used when the file repeatedly can't be read.
+	 */
+	public void quarantineDamagedFile() {
+		Path file = getRegionFile();
+		Path quarantined = file.resolveSibling(file.getFileName() + ".corrupt");
+		try {
+			Files.move(file, quarantined, StandardCopyOption.REPLACE_EXISTING);
+			FTBChunks.LOGGER.warn("map region file {} can't be read; moved it to {} and starting this region afresh", file, quarantined);
+		} catch (IOException ex) {
+			FTBChunks.LOGGER.error("map region file {} can't be read, and couldn't be moved aside: {}", file, ex.getMessage());
+		}
+	}
+
 	public void read() throws IOException {
 		if (Files.notExists(region.dimension.directory)) {
 			Files.createDirectories(region.dimension.directory);
 		}
 
-		Path file = region.dimension.directory.resolve(region.pos.toRegionString() + ".zip");
+		Path file = getRegionFile();
 
 		if (Files.exists(file) && Files.isReadable(file)) {
 			FTBChunks.LOGGER.debug("reading data from {} for {} / {}", file.getFileName(), region, region.pos);
@@ -126,7 +147,9 @@ public class MapRegionData {
 					}
 				}
 
-				assert(dataImage != null && foliageImage != null && grassImage != null && waterImage != null);
+				if (dataImage == null || foliageImage == null || grassImage == null || waterImage == null || blocksImage == null) {
+					throw new IOException("not all images could be read from " + file + " - file damaged?");
+				}
 
 				for (int y = 0; y < 512; y++) {
 					for (int x = 0; x < 512; x++) {
@@ -178,6 +201,7 @@ public class MapRegionData {
 		int[] grassCopy = Arrays.copyOf(grass, grass.length);
 		int[] waterCopy = Arrays.copyOf(water, water.length);
 
+		try {
 		FTBChunksClient.MAP_EXECUTOR.execute(() -> {
 			try {
 				BufferedImage dataImage = new BufferedImage(512, 512, BufferedImage.TYPE_INT_ARGB);
@@ -213,6 +237,10 @@ public class MapRegionData {
 				WRITE_PERMITS.release();
 			}
 		});
+		} catch (RejectedExecutionException ex) {
+			// executor already shut down; don't leak the permit
+			WRITE_PERMITS.release();
+		}
 	}
 
 	private void writeData(Collection<MapChunk> chunkList, Map<String,BufferedImage> images) throws IOException {

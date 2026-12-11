@@ -10,6 +10,7 @@ import java.awt.image.BufferedImage;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
@@ -67,12 +68,31 @@ public class MapRegionData {
 		water[index] = (water[index] & 0xFFFFFF) | ((block & 0xFF) << 24);
 	}
 
+	private Path getRegionFile() {
+		return region.dimension.directory.resolve(region.pos.toRegionString() + ".zip");
+	}
+
+	/**
+	 * Move the on-disk file for this region out of the way (to {@code <name>.zip.corrupt}) so that it is preserved for
+	 * manual recovery, rather than being silently overwritten by the next save. Used when the file repeatedly can't be read.
+	 */
+	public void quarantineDamagedFile() {
+		Path file = getRegionFile();
+		Path quarantined = file.resolveSibling(file.getFileName() + ".corrupt");
+		try {
+			Files.move(file, quarantined, StandardCopyOption.REPLACE_EXISTING);
+			FTBChunks.LOGGER.warn("map region file {} can't be read; moved it to {} and starting this region afresh", file, quarantined);
+		} catch (IOException ex) {
+			FTBChunks.LOGGER.error("map region file {} can't be read, and couldn't be moved aside: {}", file, ex.getMessage());
+		}
+	}
+
 	public void read() throws IOException {
 		if (Files.notExists(region.dimension.directory)) {
 			Files.createDirectories(region.dimension.directory);
 		}
 
-		Path file = region.dimension.directory.resolve(region.pos.toRegionString() + ".zip");
+		Path file = getRegionFile();
 
 		if (Files.exists(file) && Files.isReadable(file)) {
 			FTBChunks.LOGGER.debug("reading data from {} for {} / {}", file.getFileName(), region, region.pos);
@@ -137,7 +157,7 @@ public class MapRegionData {
 						}
 					}
 				} else {
-					FTBChunks.LOGGER.warn("not all images could be read from {} - file damaged?", file);
+					throw new IOException("not all images could be read from " + file + " - file damaged?");
 				}
 			}
 		}

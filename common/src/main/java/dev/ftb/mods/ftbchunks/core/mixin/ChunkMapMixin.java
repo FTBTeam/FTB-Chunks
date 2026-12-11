@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbchunks.core.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.ftb.mods.ftbchunks.data.ClaimedChunkManagerImpl;
 import dev.ftb.mods.ftblibrary.math.ChunkDimPos;
 import net.minecraft.server.level.ChunkMap;
@@ -18,13 +19,15 @@ public abstract class ChunkMapMixin {
 	@Final
 	ServerLevel level;
 
-	@Inject(method = "anyPlayerCloseEnoughForSpawning", at = @At("RETURN"), cancellable = true)
-	private void anyPlayerCloseEnoughForSpawningFTBC(ChunkPos pos, CallbackInfoReturnable<Boolean> ci) {
+	@ModifyReturnValue(method = "anyPlayerCloseEnoughForSpawning", at = @At("RETURN"))
+	private boolean ftbchunks$anyPlayerCloseEnoughForSpawning(boolean original, ChunkPos chunkPos) {
+		if (original) {
+			return true;
+		}
+
+		ClaimedChunkManagerImpl mgr = ClaimedChunkManagerImpl.getInstance();
 		// it's possible for the claim manager to be null at this point, depending on what other mixins are in play...
 		// https://github.com/FTBTeam/FTB-Mods-Issues/issues/1020
-		if (!ci.getReturnValue() && ClaimedChunkManagerImpl.getInstance() != null
-				&& ClaimedChunkManagerImpl.getInstance().isChunkForceLoaded(new ChunkDimPos(level.dimension(), pos))) {
-			ci.setReturnValue(true);
-		}
+		return mgr != null && mgr.getForceLoadedChunks(level.dimension()).containsKey(chunkPos.toLong());
 	}
 }

@@ -74,7 +74,8 @@ public class FTBChunksClientNet {
                 try {
                     Thread.sleep(50L);
                 } catch (InterruptedException e) {
-                    e.printStackTrace();
+                    Thread.currentThread().interrupt();
+                    return;
                 }
 
                 mc.submit(() -> {

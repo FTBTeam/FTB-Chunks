@@ -2,7 +2,8 @@ package dev.ftb.mods.ftbchunks.util;
 
 /**
  * Utility class which tracks attempts at some operation which is prone to failure, tracking the number of attempts
- * and the delay until a new attempt is made.
+ * and the delay until a new attempt is made. Thread-safe: instances may be consulted from the render thread while
+ * being updated from a background task thread.
  */
 public class RetryTracker {
     private static final long BASE_RETRY_DELAY_MS = 5_000L;
@@ -23,27 +24,27 @@ public class RetryTracker {
         this.maxRetryMs = maxRetryMs;
     }
 
-    public void succeeded() {
+    public synchronized void succeeded() {
         consecutiveFailures = 0;
     }
 
-    public void failed() {
+    public synchronized void failed() {
         consecutiveFailures++;
         nextRetryAllowedAtMs = System.currentTimeMillis() + getDelay();
     }
 
-    public long getDelay() {
+    public synchronized long getDelay() {
         return Math.min(
                 baseRetryMs * (1L << Math.min(consecutiveFailures, 6)),
                 maxRetryMs
         );
     }
 
-    public boolean readyToTry() {
+    public synchronized boolean readyToTry() {
         return consecutiveFailures == 0 || System.currentTimeMillis() >= nextRetryAllowedAtMs;
     }
 
-    public int failureCount() {
+    public synchronized int failureCount() {
         return consecutiveFailures;
     }
 }
